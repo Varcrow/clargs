@@ -1,6 +1,8 @@
-#include <iostream>
+#include "clargs/clargs.h"
 
 int main() {
-  std::cout << "Hello, World!" << std::endl;
+  Clargs clargs;
+  clargs.print();
+
   return 0;
 }
