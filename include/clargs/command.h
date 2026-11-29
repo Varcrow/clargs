@@ -10,9 +10,11 @@ public:
   Command(std::string /* flag */, CommandType /* type */, bool /* required */);
 
   void SetParam(std::string param) { m_parameter = param; }
+  void SetValid() { m_valid = true; }
 
   std::string GetFlag() { return m_flag; }
   std::string GetParam() { return m_parameter; }
+  CommandType GetType() { return m_type; }
   bool Required() { return m_required; }
   bool Valid() { return m_valid; }
 
