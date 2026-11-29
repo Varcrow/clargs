@@ -1,4 +1,6 @@
 #include "clargs/clargs.h"
+#include "clargs/arg.h"
+#include "clargs/parse_error.h"
 #include <cassert>
 #include <sstream>
 #include <string>
@@ -7,70 +9,56 @@ Clargs::Clargs() {}
 
 Clargs &Clargs::AddArg(Arg *arg) {
   // Maybe assert here that if programmer tries to add duplicate Arg
-  m_arguements.insert({arg->GetFlag(), arg});
+  m_arguments.insert({arg->GetFlag(), arg});
   return *this;
 }
 
 bool Clargs::Parse(int argc, char *argv[]) {
-  std::string input{""};
-  std::string flag{""};
-  std::string param{""};
-  std::stringstream ss{};
+  m_errors.clear();
 
+  // Start at index 1 to avoid program arg
   for (int i = 1; i < argc; i++) {
-    input.append(argv[i]);
-    if (i < (argc - 1))
-      input.append(" ");
-  }
+    std::string flag{argv[i]};
+    std::string param{};
+    Arg *arg{};
 
-  ss.str(input);
-
-  while (!ss.eof()) {
-    ss >> flag;
-
-    // This would mean an invalid command line arg is passed.
-    if (m_arguements.find(flag) == m_arguements.end()) {
-      std::string error = "Error: unexpected arguement " + flag;
-      m_errors.push_back(error);
+    // Make sure arg exist
+    auto it{ m_arguments.find(flag)};
+    if (it == m_arguments.end()) {
+      m_errors.push_back({ParseErrorType::UnknownArgument, flag});
       continue;
     }
 
-    Arg *arg = m_arguements[flag];
+    arg = it->second;
+    const bool takesValue = arg->GetType() != ArgType::FLAG;
 
-    // If Arg is already valid then a duplicate command line arg is being passed
-    // so continue
+    // If Arg requires parameter then we'll consume the next command line arg here
+    if (takesValue) {
+      if (i + 1 >= argc || m_arguments.count(argv[i + 1])) {
+        m_errors.push_back({ParseErrorType::MissingValue, flag});
+        continue;
+      }
+      param = argv[++i];
+    }
+
+    // If Arg is already validated then this would be a duplicate
     if (arg->Valid()) {
-      std::string error = "Error: duplicate arguement passed " + flag;
-      m_errors.push_back(error);
+      m_errors.push_back({ParseErrorType::DuplicateArgument, flag});
       continue;
     }
 
-    // Arg is flag and doesn't need param so validate and don't consume next
-    // command line arg
-    if (arg->GetType() == ArgType::FLAG) {
-      arg->SetValid();
-      continue;
-    }
+    // Set param
+    if (takesValue)
+      arg->SetParam(param);
 
-    // Arg was expected a parameter but hit eof command line args
-    if (ss.eof()) {
-      std::string error = "Error: expected value for arguement " + flag;
-      m_errors.push_back(error);
-      continue;
-    }
-
-    // Extract param and set Arg as valid
-    ss >> param;
-    arg->SetParam(param);
+    // Finally set valid
     arg->SetValid();
   }
 
-  // Final check for missing arguments that are required but not valid after parse
-  for (auto &[flag, arg] : m_arguements) {
-    if (arg->Required() && !arg->Valid()) {
-      std::string error = "Error: missing arguement " + flag;
-      m_errors.push_back(error);
-    }
+  // Checks for args that were required but not valid after parse
+  for (auto &[flag, arg] : m_arguments) {
+    if (arg->Required() && !arg->Valid())
+      m_errors.push_back({ParseErrorType::MissingRequired, flag});
   }
 
   return m_errors.empty();
