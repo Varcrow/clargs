@@ -3,6 +3,10 @@
 
 Clargs::Clargs() {}
 
-void Clargs::print() {
-  std::cout << "This is a test function from clargs." << std::endl;
+Clargs& Clargs::AddCommand(Command &command) {
+  return *this;
+}
+
+void Clargs::Parse(int /* argc */, char ** /*argv[]*/) {
+  
 }
