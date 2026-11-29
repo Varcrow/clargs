@@ -2,26 +2,26 @@
 
 #include <string>
 
-enum CommandType { FLAG, PARAM };
+enum ArgType { FLAG, PARAM };
 
-class Command {
+class Arg {
 public:
-  Command() = delete;
-  Command(std::string /* flag */, CommandType /* type */, bool /* required */);
+  Arg() = delete;
+  Arg(std::string /* flag */, ArgType /* type */, bool /* required */);
 
   void SetParam(std::string param) { m_parameter = param; }
   void SetValid() { m_valid = true; }
 
   std::string GetFlag() { return m_flag; }
   std::string GetParam() { return m_parameter; }
-  CommandType GetType() { return m_type; }
+  ArgType GetType() { return m_type; }
   bool Required() { return m_required; }
   bool Valid() { return m_valid; }
 
 private:
   std::string m_flag;
   std::string m_parameter;
-  CommandType m_type;
+  ArgType m_type;
   bool m_required;
   bool m_valid;
 };

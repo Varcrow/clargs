@@ -1,25 +1,20 @@
 #include "clargs/clargs.h"
-#include "clargs/command.h"
+#include "clargs/arg.h"
 #include <iostream>
 
 int main(int argc, char *argv[]) {
   Clargs clargs;
 
-  Command query("-q", CommandType::PARAM, true);
-  Command path("-p", CommandType::PARAM, true);
+  Arg query("-q", ArgType::PARAM, true);
+  Arg path("-p", ArgType::PARAM, true);
+  Arg flag("-f", ArgType::FLAG, true);
 
-  clargs.AddCommand(&query).AddCommand(&path).Parse(argc, argv);
+  bool result = clargs.AddArg(&query).AddArg(&path).AddArg(&flag).Parse(argc, argv);
 
-  if (query.Valid()) {
-    std::cout << "Query param: " << query.GetParam() << std::endl;
-  } else {
-    std::cout << "Nothing provided for query." << std::endl;
-  }
-
-  if (path.Valid()) {
-    std::cout << "Path param: " << path.GetParam() << std::endl;
-  } else {
-    std::cout << "Nothing provided for path." << std::endl;
+  if (!result) {
+    for (auto& error : clargs.GetErrors()) {
+      std::cout << error << std::endl;
+    }
   }
 
   return 0;

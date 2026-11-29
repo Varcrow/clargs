@@ -1,15 +1,18 @@
 #pragma once
 
-#include "clargs/command.h"
+#include "clargs/arg.h"
 #include <unordered_map>
 
 class Clargs {
 public:
   Clargs();
 
-  Clargs &AddCommand(Command * /* command */);
-  void Parse(int /* argc */, char *[] /*argv*/);
+  Clargs &AddArg(Arg * /* arg */);
+  [[nodiscard]] bool Parse(int /* argc */, char *[] /*argv*/);
+
+  std::vector<std::string> GetErrors() { return m_errors; }
 
 private:
-  std::unordered_map<std::string, Command*> m_commands;
+  std::unordered_map<std::string, Arg *> m_arguements;
+  std::vector<std::string> m_errors;
 };

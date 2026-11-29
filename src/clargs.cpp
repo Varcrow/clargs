@@ -1,18 +1,19 @@
 #include "clargs/clargs.h"
-#include "clargs/command.h"
+#include <cassert>
 #include <sstream>
 #include <string>
 
 Clargs::Clargs() {}
 
-Clargs &Clargs::AddCommand(Command *command) {
-  m_commands.insert({command->GetFlag(), command});
+Clargs &Clargs::AddArg(Arg *arg) {
+  // Maybe assert here that if programmer tries to add duplicate Arg
+  m_arguements.insert({arg->GetFlag(), arg});
   return *this;
 }
 
-void Clargs::Parse(int argc, char *argv[]) {
+bool Clargs::Parse(int argc, char *argv[]) {
   std::string input{""};
-  std::string cmd{""};
+  std::string flag{""};
   std::string param{""};
   std::stringstream ss{};
 
@@ -25,21 +26,52 @@ void Clargs::Parse(int argc, char *argv[]) {
   ss.str(input);
 
   while (!ss.eof()) {
-    ss >> cmd;
+    ss >> flag;
 
-    if (m_commands.find(cmd) == m_commands.end()) {
+    // This would mean an invalid command line arg is passed.
+    if (m_arguements.find(flag) == m_arguements.end()) {
+      std::string error = "Error: unexpected arguement " + flag;
+      m_errors.push_back(error);
       continue;
     }
 
-    if (m_commands[cmd]->GetType() == CommandType::FLAG) {
-      m_commands[cmd]->SetValid();
+    Arg *arg = m_arguements[flag];
+
+    // If Arg is already valid then a duplicate command line arg is being passed
+    // so continue
+    if (arg->Valid()) {
+      std::string error = "Error: duplicate arguement passed " + flag;
+      m_errors.push_back(error);
       continue;
     }
 
-    if (!ss.eof()) {
-      ss >> param;
-      m_commands[cmd]->SetParam(param);
-      m_commands[cmd]->SetValid();
+    // Arg is flag and doesn't need param so validate and don't consume next
+    // command line arg
+    if (arg->GetType() == ArgType::FLAG) {
+      arg->SetValid();
+      continue;
+    }
+
+    // Arg was expected a parameter but hit eof command line args
+    if (ss.eof()) {
+      std::string error = "Error: expected value for arguement " + flag;
+      m_errors.push_back(error);
+      continue;
+    }
+
+    // Extract param and set Arg as valid
+    ss >> param;
+    arg->SetParam(param);
+    arg->SetValid();
+  }
+
+  // Final check for missing arguments that are required but not valid after parse
+  for (auto &[flag, arg] : m_arguements) {
+    if (arg->Required() && !arg->Valid()) {
+      std::string error = "Error: missing arguement " + flag;
+      m_errors.push_back(error);
     }
   }
+
+  return m_errors.empty();
 }
