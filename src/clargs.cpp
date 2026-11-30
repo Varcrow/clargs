@@ -48,6 +48,8 @@ bool Clargs::Parse(int argc, char* argv[]) {
     // FindOption is checked to make sure next argument isn't an option
     if (takesValue) {
       if (i + 1 >= argc || FindOption(argv[i + 1])) {
+        opt->valid = true;  // This is technically not valid but setting this here removes error
+                            // redudency from GetMissionOptionErrors()
         m_errors.push_back({ParseErrorType::MissingValue, flag});
         continue;
       }
@@ -68,11 +70,7 @@ bool Clargs::Parse(int argc, char* argv[]) {
     opt->valid = true;
   }
 
-  // After parse check for missing options that were required
-  for (auto& [name, option] : m_options) {
-    if (option.required == true && option.valid == false)
-      m_errors.push_back({ParseErrorType::MissingRequired, option.optionShort});
-  }
+  GetMissingOptionErrors();
 
   return m_errors.empty();
 }
@@ -89,4 +87,13 @@ Option* Clargs::FindOption(const std::string& flag) {
       return &option;
   }
   return nullptr;
+}
+
+// Gets errors for all options that were required and never passed
+void Clargs::GetMissingOptionErrors() {
+  for (auto& [name, option] : m_options) {
+    if (option.required == true && option.valid == false) {
+      m_errors.push_back({ParseErrorType::MissingRequired, option.optionShort});
+    }
+  }
 }

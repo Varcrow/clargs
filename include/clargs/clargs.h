@@ -23,6 +23,7 @@ class Clargs {
 
  private:
   Option* FindOption(const std::string& flag);
+  void GetMissingOptionErrors();
 
   std::vector<ParseError> m_errors;
   std::unordered_map<std::string, Option> m_options;
