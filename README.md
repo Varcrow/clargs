@@ -45,12 +45,20 @@ cmake --build build
 ## Using in your project
 
 ```cmake
+# Option 1: FetchContent (no install needed)
 include(FetchContent)
 FetchContent_Declare(clargs
   GIT_REPOSITORY https://github.com/you/clargs.git
   GIT_TAG v0.1.0)
 FetchContent_MakeAvailable(clargs)
+target_link_libraries(myapp PRIVATE clargs::clargs)
 
+# Option 2: add_subdirectory (vendored copy)
+add_subdirectory(third_party/clargs)
+target_link_libraries(myapp PRIVATE clargs::clargs)
+
+# Option 3: installed package
+find_package(clargs 0.1 REQUIRED)
 target_link_libraries(myapp PRIVATE clargs::clargs)
 ```
 
