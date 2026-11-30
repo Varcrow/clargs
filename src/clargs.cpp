@@ -70,7 +70,7 @@ bool Clargs::Parse(int argc, char* argv[]) {
     opt->valid = true;
   }
 
-  GetMissingOptionErrors();
+  CheckRequiredOptions();
 
   return m_errors.empty();
 }
@@ -90,7 +90,7 @@ Option* Clargs::FindOption(const std::string& flag) {
 }
 
 // Gets errors for all options that were required and never passed
-void Clargs::GetMissingOptionErrors() {
+void Clargs::CheckRequiredOptions() {
   for (auto& [name, option] : m_options) {
     if (option.required == true && option.valid == false) {
       m_errors.push_back({ParseErrorType::MissingRequired, option.optionShort});

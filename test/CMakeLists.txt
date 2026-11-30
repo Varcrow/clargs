@@ -1,2 +1,2 @@
 add_executable(test "main.cpp")
-target_link_libraries(test PRIVATE ${PROJECT_NAME})
+target_link_libraries(test PRIVATE clargs::clargs)
