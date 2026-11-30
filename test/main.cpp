@@ -32,11 +32,11 @@ int main(int argc, char* argv[]) {
   }
 
   if (auto query = clargs.GetOption("query")) {
-    std::cout << "Following query was provided: " << query->param;
+    std::cout << "Following query was provided: " << query->param << std::endl;
   }
 
   if (auto path = clargs.GetOption("path")) {
-    std::cout << "Following path was provided: " << path->param;
+    std::cout << "Following path was provided: " << path->param << std::endl;
   }
 
   return 0;
