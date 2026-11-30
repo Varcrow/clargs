@@ -27,6 +27,16 @@ int main(int argc, char* argv[]) {
           break;
       }
     }
+
+    return 2;
+  }
+
+  if (auto query = clargs.GetOption("query")) {
+    std::cout << "Following query was provided: " << query->param;
+  }
+
+  if (auto path = clargs.GetOption("path")) {
+    std::cout << "Following path was provided: " << path->param;
   }
 
   return 0;
