@@ -2,16 +2,17 @@
 
 #include <unordered_map>
 
-#include "clargs/arg.h"
+// #include "clargs/arg.h"
 #include "clargs/option.h"
-#include "clargs/parse_error.h"
+#include "clargs/parse_error.h"
 
 class Clargs {
  public:
   Clargs();
 
-  Clargs& AddArg(Arg* /* arg */);
-  [[nodiscard]] bool Parse(int /* argc */, char*[] /*argv*/);
+  // Clargs& AddArg(Arg* arg);
+  Option* FindOption(const std::string& flag);
+  [[nodiscard]] bool Parse(int argc, char* argv[]);
 
   std::vector<ParseError> GetErrors() {
     return m_errors;
@@ -25,9 +26,7 @@ class Clargs {
                     OptionType type);
 
  private:
-  std::unordered_map<std::string, Arg*> m_arguments;
+  // std::unordered_map<std::string, Arg*> m_arguments;
   std::vector<ParseError> m_errors;
-
-  // NEW
   std::unordered_map<std::string, Option> m_options;
 };

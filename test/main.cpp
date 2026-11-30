@@ -1,16 +1,14 @@
 #include <iostream>
 
 #include "clargs/clargs.h"
-#include "clargs/parse_error.h"
+#include "clargs/option.h"
 
 int main(int argc, char* argv[]) {
   Clargs clargs;
 
-  Arg query("-q", ArgType::PARAM, true);
-  Arg path("-p", ArgType::PARAM, true);
-  Arg flag("-f", ArgType::FLAG, true);
-
-  bool result = clargs.AddArg(&query).AddArg(&path).AddArg(&flag).Parse(argc, argv);
+  bool result = clargs.AddOption("query", "-q", "--query", true, OptionType::PARAM)
+                    .AddOption("path", "-p", "--path", true, OptionType::PARAM)
+                    .Parse(argc, argv);
 
   if (!result) {
     for (auto& error : clargs.GetErrors()) {
