@@ -1,52 +1,42 @@
 #include <iostream>
 
 #include "clargs/clargs.h"
-#include "clargs/option.h"
 
 int main(int argc, char* argv[]) {
   Clargs clargs;
 
-  bool result = clargs.RegisterOption("query", "-q", "--query", true, Arity::Many)
-                    .RegisterOption("path", "-p", "--path", true, Arity::One)
-                    .RegisterOption("flag", "-f", "--flag", true, Arity::Flag)
-                    .Parse(argc, argv);
+  // Registering different types of options
+  clargs
+      .RegisterOption("query", "-q", "--query", true, Arity::One)   // Required single value option
+      .RegisterOption("files", "-f", "--files", true, Arity::Many)  // Required multi value option
+      .RegisterOption("verbose", "-v", "--verbose", false, Arity::Flag);  // Non-required flag option
 
-  if (!result) {
-    for (auto& error : clargs.GetErrors()) {
-      switch (error.type) {
-        case ParseErrorType::DuplicateArgument:
-          std::cout << "clargs: duplicate argument " << error.flag << std::endl;
-          break;
-        case ParseErrorType::UnknownArgument:
-          std::cout << "clargs: unknown argument " << error.flag << std::endl;
-          break;
-        case ParseErrorType::MissingRequired:
-          std::cout << "clargs: missing argument " << error.flag << std::endl;
-          break;
-        case ParseErrorType::MissingValue:
-          std::cout << "clargs: missing value for " << error.flag << std::endl;
-          break;
-      }
-    }
-    return 2;
+  // Parsing and checking for errors
+  // Note: It's recommended to read errors to users and terminate program since some
+  //       requirement is missing
+  if (!clargs.Parse(argc, argv)) {
+    std::cout << "Error parsing arguments" << std::endl;
+    std::cout << "Usage: -q [query] -f [files...] -v" << std::endl;
+    return 1;
   }
 
-  auto queries = clargs.CollectAllValues("query");
-  auto path = clargs.CollectFirstValue("path");
-  auto flag = clargs.IsValid("flag");
+  // Getting different values from options
+  std::string query = clargs.CollectFirstValue("query"); // Collect a single value associated with name
+  std::vector<std::string> files = clargs.CollectAllValues("files"); // Collect all values associated with name
+  bool verbose = clargs.IsValid("verbose"); // Confirm if a flaf was passed
 
-  std::cout << "Queries: ";
-  for (auto& query : queries) {
-    std::cout << query << " ";
+  // Using values
+   
+  std::cout << "Querying: " << query << std::endl;
+
+  std::cout << "In files: ";
+  for (auto& file : files) {
+    std::cout << file << " ";
   }
   std::cout << std::endl;
 
-  std::cout << "Path: " << path << std::endl;
-
-  if (flag) {
-    std::cout << "Flag was passed" << std::endl;
-  } else {
-    std::cout << "Flag was not passed" << std::endl;
+  if(verbose) {
+    std::cout << "In verbose mode" << std::endl;
   }
 
   return 0;

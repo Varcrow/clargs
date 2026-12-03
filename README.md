@@ -1,35 +1,41 @@
 # clargs
 
-It is time to parse those args with clargs.
+It is time to parse those command-line args with clargs.
 
 ## Features
 
 - Short (`-q`) and long (`--query`) options
-- Flags and options that take values
+- Flags and options that take one or many values
 - Required options
 - Collects all errors instead of stopping at the first
 
 ## Quick start
 
 ```cpp
-#include <clargs/clargs.h>
-#include <iostream>
-
 int main(int argc, char* argv[]) {
   Clargs clargs;
-  clargs
-    .AddOption("query", "-q", "--query", true, OptionType::PARAM)
-    .AddOption("verbose", "-v", "--verbose", false, OptionType::FLAG);
 
+  // Registering different types of options
+  clargs
+      .RegisterOption("query", "-q", "--query", true, Arity::One)         // Required single value option
+      .RegisterOption("files", "-f", "--files", true, Arity::Many)        // Required multi value option
+      .RegisterOption("verbose", "-v", "--verbose", false, Arity::Flag);  // Non-required flag option
+
+  // Parsing and checking for errors
+  // Note: It's recommended to read errors to users and terminate program since some
+  //       requirement is missing
   if (!clargs.Parse(argc, argv)) {
-    for (const auto& err : clargs.GetErrors()) {
-      std::cerr << "error with " << err.flag << "\n";
+    for (const auto& err : clargs.GetErrors()) { /* report */
     }
     return 1;
   }
 
-  const Option* query = clargs.GetOption("query");
-  std::cout << "Searching for: " << query->param << "\n";
+  // Getting different values from options
+  std::string query = clargs.CollectFirstValue("query");             // Collect a single value
+  std::vector<std::string> files = clargs.CollectAllValues("files"); // Collect all values
+  bool verbose = clargs.IsValid("verbose");                          // Confirm if a flag was passed
+
+  return 0;
 }
 ```
 
