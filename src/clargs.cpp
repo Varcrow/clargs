@@ -2,9 +2,6 @@
 
 #include <cassert>
 
-#include "clargs/option.h"
-#include "clargs/parse_error.h"
-
 Clargs::Clargs() {}
 
 Clargs& Clargs::RegisterOption(const std::string& name,
@@ -34,6 +31,7 @@ bool Clargs::Parse(int argc, char* argv[]) {
     std::string flag{argv[i]};
     Option* opt{FindOption(flag)};
 
+    // Make sure flag is registered with option
     if (!opt) {
       m_errors.push_back({ParseErrorType::UnknownArgument, flag});
       continue;
@@ -74,7 +72,7 @@ bool Clargs::Parse(int argc, char* argv[]) {
   }
 
   CheckRequiredOptions();
-  
+
   return m_errors.empty();
 }
 
