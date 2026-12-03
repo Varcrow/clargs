@@ -38,6 +38,7 @@ class Clargs {
   /// @param optionLong The long form option including dashes, i.e. "--query".
   /// @param required Whether Parse() fails if this option is absent.
   /// @param type FLAG (no value, presence only) or PARAM (takes a value).
+  /// @param The amount of values expected for an option, -1 means any number
   /// @return This object, to allow chaining.
   /// @warning Adding an option with an existing name replaces it. // verify
   /// @code
@@ -46,11 +47,11 @@ class Clargs {
   ///   .AddOption("query", "-q", "--query", true, OptionType::PARAM)
   ///   .AddOption("path", "-p", "--path", true, OptionType::PARAM);
   /// @endcode
-  Clargs& AddOption(std::string name,
-                    std::string optionShort,
-                    std::string optionLong,
-                    bool required,
-                    OptionType type);
+  Clargs& RegisterOption(const std::string& name,
+                         const std::string& optionShort,
+                         const std::string& optionLong,
+                         bool required,
+                         Arity arity);
 
   /// @brief Parses command-line arguments against the registered options.
   ///
@@ -70,11 +71,9 @@ class Clargs {
     return m_errors;
   }
 
-  /// @brief Looks up a registered option by name.
-  /// @param name The name given to AddOption().
-  /// @return Pointer to the option, or nullptr if no such name exists.
-  ///         Owned by this object; valid until it is destroyed.
-  [[nodiscard]] const Option* GetOption(const std::string& name) const;
+  [[nodiscard]] std::string CollectFirstValue(const std::string& name);
+  [[nodiscard]] std::vector<std::string> CollectAllValues(const std::string& name);
+  [[nodiscard]] bool IsValid(const std::string& name);
 
  private:
   /// Finds an option by its short or long flag; nullptr if unknown.
@@ -85,4 +84,9 @@ class Clargs {
 
   std::vector<ParseError> m_errors;
   std::unordered_map<std::string, Option> m_options;
+
+  // NEW STUFF
+  int m_id;
+  std::vector<size_t> m_owners;
+  std::vector<std::string> m_values;
 };

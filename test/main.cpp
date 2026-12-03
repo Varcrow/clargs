@@ -6,8 +6,9 @@
 int main(int argc, char* argv[]) {
   Clargs clargs;
 
-  bool result = clargs.AddOption("query", "-q", "--query", true, OptionType::PARAM)
-                    .AddOption("path", "-p", "--path", true, OptionType::PARAM)
+  bool result = clargs.RegisterOption("query", "-q", "--query", true, Arity::Many)
+                    .RegisterOption("path", "-p", "--path", true, Arity::One)
+                    .RegisterOption("flag", "-f", "--flag", true, Arity::Flag)
                     .Parse(argc, argv);
 
   if (!result) {
@@ -27,16 +28,25 @@ int main(int argc, char* argv[]) {
           break;
       }
     }
-
     return 2;
   }
 
-  if (auto query = clargs.GetOption("query")) {
-    std::cout << "Following query was provided: " << query->param << std::endl;
-  }
+  auto queries = clargs.CollectAllValues("query");
+  auto path = clargs.CollectFirstValue("path");
+  auto flag = clargs.IsValid("flag");
 
-  if (auto path = clargs.GetOption("path")) {
-    std::cout << "Following path was provided: " << path->param << std::endl;
+  std::cout << "Queries: ";
+  for (auto& query : queries) {
+    std::cout << query << " ";
+  }
+  std::cout << std::endl;
+
+  std::cout << "Path: " << path << std::endl;
+
+  if (flag) {
+    std::cout << "Flag was passed" << std::endl;
+  } else {
+    std::cout << "Flag was not passed" << std::endl;
   }
 
   return 0;

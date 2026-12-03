@@ -5,29 +5,26 @@
 
 #include <string>
 
-/// @brief The kind of command-line option.
-enum class OptionType {
-  FLAG,   ///< Takes no value; only its presence matters (e.g. "-v").
-  PARAM   ///< Takes a value (e.g. "-q term" or "--query term").
-};
+/// @brief The different amounts a value can recieve
+///
+/// 
+enum class Arity { Flag, One, Many };
 
 /// @brief A registered command-line option and its parse state.
 ///
 /// Created by Clargs::AddOption() and updated by Clargs::Parse().
-/// Read it afterwards via Clargs::GetOption().
 struct Option {
+  /// The id that Clargs will assign and use to collect associated values
+  int id;
+
   /// Short form including the dash, e.g. "-q".
   std::string optionShort;
 
   /// Long form including the dashes, e.g. "--query".
   std::string optionLong;
 
-  /// Value supplied on the command line. Empty for FLAG options, and for
-  /// PARAM options that were not provided.
-  std::string param;
-
-  /// Whether this option takes a value.
-  OptionType type;
+  /// The amount of values to be parsed
+  Arity arity;
 
   /// Whether Parse() reports an error if this option is absent.
   bool required;
